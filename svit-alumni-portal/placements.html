@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placements — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .pl-hero{ background: var(--grad-hero); padding:150px 0 60px; }
+  .pl-hero h1{ color:var(--white); }
+  .bar-row{ display:grid; grid-template-columns: 140px 1fr 70px; align-items:center; gap:16px; padding:12px 0; }
+  .bar-track{ height:14px; border-radius:10px; background:var(--light-grey); overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:10px; background:var(--grad-cta); width:0; transition: width 1.2s var(--ease-premium); }
+  .recruiter-pill{ padding:14px 22px; border-radius:var(--radius-md); background:var(--white); box-shadow:var(--shadow-soft); font-family:var(--font-display); font-weight:600; font-size:0.92rem; }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="pl-hero">
+  <div class="wrap">
+    <span class="pill pill-dark">AY 2025-26</span>
+    <h1 class="mt-16">Placement statistics</h1>
+    <p class="lede mt-16" style="color:rgba(255,255,255,0.6);">Outcomes from this year's placement drive, department by department.</p>
+  </div>
+</section>
+
+<section class="stats-strip" style="background:var(--charcoal);">
+  <div class="wrap grid grid-4">
+    <div class="stat-item"><div class="num mono-stat"><span data-count="412">0</span></div><div class="label">Students placed</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="58" data-suffix=" LPA">0</span></div><div class="label">Highest package</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="9.4" data-suffix=" LPA">0</span></div><div class="label">Average package</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="86" data-suffix="+">0</span></div><div class="label">Recruiting companies</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap grid grid-2" style="align-items:start;">
+    <div class="card card-3d reveal in">
+      <h3 class="mb-24">Department-wise placements</h3>
+      <div id="deptBars"></div>
+    </div>
+    <div class="card card-3d reveal in">
+      <h3 class="mb-24">Average package by department (LPA)</h3>
+      <div id="avgBars"></div>
+    </div>
+  </div>
+
+  <div class="section-head mt-48 reveal in">
+    <span class="eyebrow">Recruiting partners</span>
+    <h2 class="mt-16">Companies that hire from SVIT</h2>
+  </div>
+  <div class="flex gap-16" style="flex-wrap:wrap;" id="recruiterRow"></div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('placements');
+  renderFooter();
+
+  const maxPlaced = Math.max(...PLACEMENT_STATS.byDept.map(d=>d.placed));
+  const maxAvg = Math.max(...PLACEMENT_STATS.byDept.map(d=>d.avg));
+
+  document.getElementById('deptBars').innerHTML = PLACEMENT_STATS.byDept.map(d => `
+    <div class="bar-row"><span style="font-size:0.88rem;">${d.dept}</span><div class="bar-track"><div class="bar-fill" data-w="${d.placed/maxPlaced*100}"></div></div><span class="mono-stat" style="font-size:0.85rem;">${d.placed}</span></div>`).join('');
+
+  document.getElementById('avgBars').innerHTML = PLACEMENT_STATS.byDept.map(d => `
+    <div class="bar-row"><span style="font-size:0.88rem;">${d.dept}</span><div class="bar-track"><div class="bar-fill" data-w="${d.avg/maxAvg*100}"></div></div><span class="mono-stat" style="font-size:0.85rem;">${d.avg}</span></div>`).join('');
+
+  document.getElementById('recruiterRow').innerHTML = PLACEMENT_STATS.recruiters.map(r => `<div class="recruiter-pill">${r}</div>`).join('');
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if(en.isIntersecting){ en.target.style.width = en.target.dataset.w + '%'; io.unobserve(en.target); } });
+  }, { threshold:0.3 });
+  document.querySelectorAll('.bar-fill').forEach(b => io.observe(b));
+</script>
+</body>
+</html>

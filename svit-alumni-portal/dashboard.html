@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .dash-shell{ padding:150px 0 100px; background: var(--cream); min-height:100vh; }
+  .welcome-card{ background: var(--grad-hero); border-radius: var(--radius-lg); padding:40px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; color:var(--white); position:relative; overflow:hidden; }
+  .welcome-card::after{ content:''; position:absolute; width:300px; height:300px; background:var(--orange); opacity:0.25; filter:blur(80px); top:-100px; right:-60px; border-radius:50%; }
+  .ring{ width:96px; height:96px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ring svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+  .ring span{ font-family:var(--font-mono); font-weight:600; font-size:1.05rem; }
+
+  .dash-grid{ display:grid; grid-template-columns: 2fr 1fr; gap:28px; margin-top:32px; align-items:start; }
+  .widget-title{ font-family:var(--font-display); font-weight:600; font-size:1.05rem; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; }
+  .widget-title a{ font-size:0.78rem; font-family:var(--font-mono); color:var(--orange-deep); }
+
+  .stat-card{ padding:24px; }
+  .stat-card .n{ font-family:var(--font-display); font-size:2rem; font-weight:700; color:var(--charcoal); }
+  .stat-card .l{ color:var(--grey); font-size:0.85rem; margin-top:4px; }
+  .stat-card .icon{ width:42px; height:42px; border-radius:12px; background:var(--grad-orange-cream); display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+
+  .notif-item{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid rgba(28,26,25,0.06); }
+  .notif-item:last-child{ border-bottom:none; }
+  .notif-dot{ width:8px; height:8px; border-radius:50%; background:var(--orange); margin-top:6px; flex-shrink:0; }
+  .notif-time{ font-size:0.75rem; color:var(--grey); font-family:var(--font-mono); }
+
+  .quick-link{ display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; transition: all var(--dur-fast); }
+  .quick-link:hover{ background: rgba(244,124,32,0.07); transform: translateX(4px); }
+  .quick-link .qi{ width:38px; height:38px; border-radius:10px; background:var(--charcoal); color:var(--white); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  .achieve-item{ display:flex; gap:14px; align-items:center; padding:12px 0; }
+  .achieve-badge{ width:44px; height:44px; border-radius:12px; background:var(--grad-cta); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+
+  .donation-bar{ height:10px; border-radius:10px; background:var(--light-grey); overflow:hidden; margin:14px 0; }
+  .donation-fill{ height:100%; background:var(--grad-cta); border-radius:10px; }
+
+  @media (max-width: 980px){ .dash-grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="dash-shell">
+  <div class="wrap">
+
+    <div class="welcome-card fade-in">
+      <div class="flex gap-24">
+        <div class="ring">
+          <svg width="96" height="96"><circle cx="48" cy="48" r="42" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none"/><circle cx="48" cy="48" r="42" stroke="#FFA15C" stroke-width="8" fill="none" stroke-dasharray="264" stroke-dashoffset="66" stroke-linecap="round"/></svg>
+          <span>75%</span>
+        </div>
+        <div>
+          <span class="eyebrow" style="color:var(--orange-light);">Welcome back</span>
+          <h2 class="mt-8 text-white" id="welcomeName">Hello</h2>
+          <p style="color:rgba(255,255,255,0.6); margin-top:6px;">Your profile is 75% complete — add your achievements to reach 100%.</p>
+        </div>
+      </div>
+      <div class="flex gap-12">
+        <a href="directory.html" class="btn btn-ghost btn-sm">View directory</a>
+        <button class="btn btn-primary btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="grid grid-4 mt-32 reveal-stagger" id="statsRow"></div>
+
+    <div class="dash-grid">
+      <div class="flex-col gap-24">
+
+        <div class="card card-3d">
+          <div class="widget-title">Upcoming events <a href="events.html">See all</a></div>
+          <div class="flex-col gap-12" id="dashEvents"></div>
+        </div>
+
+        <div class="card card-3d">
+          <div class="widget-title">Latest alumni news</div>
+          <div class="flex-col gap-12" id="dashNews"></div>
+        </div>
+
+        <div class="card card-3d">
+          <div class="widget-title">My gallery <a href="gallery.html">Upload more</a></div>
+          <div class="grid grid-3" style="gap:12px;" id="dashGallery"></div>
+        </div>
+      </div>
+
+      <div class="flex-col gap-24">
+        <div class="card card-3d">
+          <div class="widget-title">Quick links</div>
+          <a href="directory.html" class="quick-link"><div class="qi">&#128279;</div><span>Alumni Directory</span></a>
+          <a href="events.html" class="quick-link"><div class="qi">&#128197;</div><span>Events</span></a>
+          <a href="gallery.html" class="quick-link"><div class="qi">&#128247;</div><span>Gallery</span></a>
+          <a href="stories.html" class="quick-link"><div class="qi">&#127942;</div><span>Success Stories</span></a>
+          <a href="placements.html" class="quick-link"><div class="qi">&#128202;</div><span>Placements</span></a>
+        </div>
+
+        <div class="card card-3d">
+          <div class="widget-title">Achievements</div>
+          <div class="achieve-item"><div class="achieve-badge">&#127942;</div><div><strong>Top Mentor 2025</strong><div class="text-grey" style="font-size:0.82rem;">Awarded for resume bootcamp</div></div></div>
+          <div class="achieve-item"><div class="achieve-badge">&#128214;</div><div><strong>Patent Filed</strong><div class="text-grey" style="font-size:0.82rem;">ML inference optimization</div></div></div>
+          <div class="achieve-item"><div class="achieve-badge">&#128640;</div><div><strong>Promoted to Senior</strong><div class="text-grey" style="font-size:0.82rem;">2025</div></div></div>
+        </div>
+
+        <div class="card card-3d">
+          <div class="widget-title">Give back</div>
+          <p class="text-grey" style="font-size:0.85rem;">Annual giving goal &mdash; AI Lab equipment fund</p>
+          <div class="donation-bar"><div class="donation-fill" style="width:62%"></div></div>
+          <div class="flex-between"><span class="mono-stat" style="font-size:0.82rem;">&#8377;6.2L raised</span><span class="text-grey" style="font-size:0.82rem;">of &#8377;10L</span></div>
+          <button class="btn btn-primary btn-block mt-16">Donate now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  const user = requireAuth();
+  renderNavbar('');
+  renderFooter();
+
+  if(user){
+    document.getElementById('welcomeName').textContent = `Hello, ${user.name.split(' ')[0]}`;
+
+    document.getElementById('statsRow').innerHTML = `
+      <div class="card stat-card card-3d"><div class="icon">&#128101;</div><div class="n mono-stat">312</div><div class="l">Connections</div></div>
+      <div class="card stat-card card-3d"><div class="icon">&#128065;</div><div class="n mono-stat">1,048</div><div class="l">Profile views</div></div>
+      <div class="card stat-card card-3d"><div class="icon">&#128197;</div><div class="n mono-stat">6</div><div class="l">Events attended</div></div>
+      <div class="card stat-card card-3d"><div class="icon">&#128172;</div><div class="n mono-stat">18</div><div class="l">Messages</div></div>`;
+
+    document.getElementById('dashEvents').innerHTML = EVENTS.filter(e=>e.status==='upcoming').map(e => {
+      const d = new Date(e.date);
+      return `<div class="flex gap-12" style="padding:10px 0; border-bottom:1px solid rgba(28,26,25,0.06);">
+        <div class="event-date-box" style="width:48px;height:48px;font-size:0.7rem;"><span class="d" style="font-size:1rem;">${d.getDate()}</span><span class="m">${d.toLocaleString('en-US',{month:'short'})}</span></div>
+        <div><div style="font-weight:600; font-size:0.9rem;">${e.title}</div><div class="text-grey" style="font-size:0.8rem;">${e.venue}</div></div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('dashNews').innerHTML = STORIES.slice(0,3).map(s => `
+      <div class="notif-item"><div class="notif-dot"></div><div><div style="font-size:0.88rem;">${s.name} (${s.batch}) was featured: <strong>${s.title}</strong></div><div class="notif-time mt-8">${s.company}</div></div></div>`).join('');
+
+    document.getElementById('dashGallery').innerHTML = GALLERY.slice(0,3).map(g => `<img src="${g.img}" alt="${g.title}" style="border-radius:12px; aspect-ratio:1; object-fit:cover;">`).join('');
+
+    document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+  }
+</script>
+</body>
+</html>

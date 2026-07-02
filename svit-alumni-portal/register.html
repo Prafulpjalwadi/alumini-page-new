@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .auth-shell{ min-height:100vh; position:relative; display:flex; align-items:center; justify-content:center; padding:140px 24px 60px; overflow:hidden; }
+  .auth-bg{ position:absolute; inset:0; background: url('https://picsum.photos/seed/svitreg/1600/1000') center/cover; filter: blur(6px) brightness(0.5); transform:scale(1.08); }
+  .auth-bg::after{ content:''; position:absolute; inset:0; background: var(--grad-hero); opacity:0.85; }
+  .auth-blob{ position:absolute; width:480px; height:480px; border-radius:50%; filter:blur(80px); opacity:0.5; }
+  .auth-blob.b1{ background:var(--orange); top:-120px; right:-120px; }
+  .auth-blob.b2{ background:#FFD9A8; bottom:-160px; left:-100px; }
+
+  .reg-card{ width:100%; max-width:540px; padding:42px 40px; position:relative; z-index:5; }
+  .reg-card h2{ color:var(--white); }
+  .reg-card p.lede{ color:rgba(255,255,255,0.6); font-size:0.95rem; }
+
+  .progress-track{ height:6px; border-radius:10px; background:rgba(255,255,255,0.12); overflow:hidden; margin:24px 0 8px; }
+  .progress-fill{ height:100%; width:25%; background: var(--grad-cta); border-radius:10px; transition: width 0.5s var(--ease-premium); }
+  .step-labels{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.7rem; color:rgba(255,255,255,0.45); margin-bottom:30px; }
+  .step-labels span.active{ color:var(--orange-light); }
+
+  .reg-step{ display:none; }
+  .reg-step.active{ display:block; animation: fadeIn 0.5s var(--ease-premium); }
+  .step-actions{ display:flex; justify-content:space-between; gap:12px; margin-top:8px; }
+
+  .upload-box{ border:1.5px dashed rgba(255,255,255,0.25); border-radius:var(--radius-md); padding:28px; text-align:center; color:rgba(255,255,255,0.6); cursor:pointer; transition: all var(--dur-fast); }
+  .upload-box:hover{ border-color: var(--orange); background: rgba(255,255,255,0.05); }
+  .upload-preview{ width:84px; height:84px; border-radius:50%; object-fit:cover; margin:0 auto 14px; display:none; border:2px solid var(--orange); }
+
+  .otp-row{ display:flex; gap:10px; justify-content:center; margin: 10px 0 28px; }
+  .otp-row input{ width:48px; height:56px; text-align:center; font-size:1.3rem; border-radius:12px; border:1.5px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:var(--white); }
+  .otp-row input:focus{ outline:none; border-color:var(--orange); }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="auth-shell">
+  <div class="auth-bg"></div>
+  <div class="auth-blob b1"></div>
+  <div class="auth-blob b2"></div>
+
+  <div class="reg-card glass card-3d fade-in">
+    <span class="eyebrow">Join the network</span>
+    <h2 class="mt-16">Create your alumni profile</h2>
+    <p class="lede mt-8">Takes about three minutes.</p>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="step-labels">
+      <span data-step="1" class="active">Personal</span>
+      <span data-step="2">Student details</span>
+      <span data-step="3">Photo</span>
+      <span data-step="4">Verify</span>
+    </div>
+
+    <form id="regForm" class="dark-form" novalidate>
+
+      <!-- STEP 1 -->
+      <div class="reg-step active" data-step="1">
+        <div class="field"><label for="fullName">Full name</label><input type="text" id="fullName" placeholder="e.g. Ananya Rao" required></div>
+        <div class="field"><label for="regEmail">Email</label><input type="email" id="regEmail" placeholder="you@example.com" required></div>
+        <div class="field"><label for="regPhone">Phone number</label><input type="tel" id="regPhone" placeholder="+91 90000 00000" required></div>
+        <div class="field"><label for="regPassword">Create password</label><input type="password" id="regPassword" placeholder="At least 8 characters" required minlength="8"></div>
+        <div class="step-actions"><span></span><button type="button" class="btn btn-primary" onclick="nextStep(1)">Continue</button></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="reg-step" data-step="2">
+        <div class="grid grid-2" style="gap:16px;">
+          <div class="field"><label for="dept">Department</label>
+            <select id="dept" required>
+              <option value="">Select department</option>
+              <option>Computer Science</option><option>AI & Machine Learning</option>
+              <option>Electronics & Comm.</option><option>Mechanical</option>
+              <option>Civil</option><option>Information Science</option>
+            </select>
+          </div>
+          <div class="field"><label for="batch">Passing year</label>
+            <select id="batch" required>
+              <option value="">Select year</option>
+              <script>document.write(Array.from({length:14},(_, i)=>2026-i).map(y=>`<option>${y}</option>`).join(''))</script>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="regCompany">Current company</label><input type="text" id="regCompany" placeholder="e.g. Google"></div>
+        <div class="field"><label for="regRole">Designation</label><input type="text" id="regRole" placeholder="e.g. ML Engineer"></div>
+        <div class="grid grid-2" style="gap:16px;">
+          <div class="field"><label for="regLinkedin">LinkedIn</label><input type="url" id="regLinkedin" placeholder="linkedin.com/in/..."></div>
+          <div class="field"><label for="regGithub">GitHub</label><input type="url" id="regGithub" placeholder="github.com/..."></div>
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn-ghost" onclick="prevStep(2)">Back</button><button type="button" class="btn btn-primary" onclick="nextStep(2)">Continue</button></div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="reg-step" data-step="3">
+        <img id="photoPreview" class="upload-preview" alt="Preview">
+        <label class="upload-box" for="photoInput">
+          <strong style="color:var(--white);">Upload profile photo</strong>
+          <p style="font-size:0.82rem; margin-top:6px;">PNG or JPG, click to browse</p>
+        </label>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;">
+        <label class="upload-box mt-16" for="resumeInput">
+          <strong style="color:var(--white);" id="resumeLabel">Upload resume (optional)</strong>
+          <p style="font-size:0.82rem; margin-top:6px;">PDF, click to browse</p>
+        </label>
+        <input type="file" id="resumeInput" accept=".pdf" style="display:none;">
+        <div class="step-actions mt-24"><button type="button" class="btn btn-ghost" onclick="prevStep(3)">Back</button><button type="button" class="btn btn-primary" onclick="nextStep(3)">Continue</button></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="reg-step" data-step="4">
+        <p style="color:rgba(255,255,255,0.7); font-size:0.9rem; margin-bottom:18px;">Enter the 4-digit code sent to your email to verify your account. <span style="color:var(--orange-light);">(Demo: any 4 digits work)</span></p>
+        <div class="otp-row">
+          <input type="text" maxlength="1" class="otp-box">
+          <input type="text" maxlength="1" class="otp-box">
+          <input type="text" maxlength="1" class="otp-box">
+          <input type="text" maxlength="1" class="otp-box">
+        </div>
+        <div class="step-actions"><button type="button" class="btn btn-ghost" onclick="prevStep(4)">Back</button><button type="submit" class="btn btn-primary">Create account</button></div>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('');
+  renderFooter();
+
+  let currentStep = 1;
+  const total = 4;
+  let photoData = 'https://i.pravatar.cc/300?img=68';
+
+  function showStep(n){
+    document.querySelectorAll('.reg-step').forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+    document.querySelectorAll('.step-labels span').forEach(s => s.classList.toggle('active', +s.dataset.step <= n));
+    document.getElementById('progressFill').style.width = (n/total*100) + '%';
+    currentStep = n;
+  }
+  function nextStep(from){
+    if(from === 1){
+      const f = ['fullName','regEmail','regPhone','regPassword'];
+      for(const id of f){ if(!document.getElementById(id).value.trim()){ toast('Please fill in all personal details.', 'error'); return; } }
+      if(document.getElementById('regPassword').value.length < 8){ toast('Password must be at least 8 characters.', 'error'); return; }
+    }
+    if(from === 2){
+      if(!document.getElementById('dept').value || !document.getElementById('batch').value){ toast('Please select department and passing year.', 'error'); return; }
+    }
+    showStep(from + 1);
+  }
+  function prevStep(from){ showStep(from - 1); }
+
+  document.getElementById('photoInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      photoData = ev.target.result;
+      const img = document.getElementById('photoPreview');
+      img.src = photoData; img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('resumeInput').addEventListener('change', (e) => {
+    if(e.target.files[0]) document.getElementById('resumeLabel').textContent = e.target.files[0].name;
+  });
+
+  document.querySelectorAll('.otp-box').forEach((box, i, all) => {
+    box.addEventListener('input', () => { if(box.value && all[i+1]) all[i+1].focus(); });
+  });
+
+  document.getElementById('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const otps = [...document.querySelectorAll('.otp-box')].map(b => b.value);
+    if(otps.some(v => !v)){ toast('Enter all 4 digits of the verification code.', 'error'); return; }
+
+    const user = {
+      name: document.getElementById('fullName').value.trim(),
+      email: document.getElementById('regEmail').value.trim(),
+      phone: document.getElementById('regPhone').value.trim(),
+      password: document.getElementById('regPassword').value,
+      dept: document.getElementById('dept').value,
+      batch: document.getElementById('batch').value,
+      company: document.getElementById('regCompany').value.trim() || 'Not specified',
+      role: document.getElementById('regRole').value.trim() || 'Alumnus',
+      linkedin: document.getElementById('regLinkedin').value.trim(),
+      github: document.getElementById('regGithub').value.trim(),
+      img: photoData
+    };
+    const result = registerUser(user);
+    if(result.ok){
+      toast('Account created. Redirecting to login...', 'success');
+      setTimeout(() => window.location.href = 'login.html', 900);
+    } else {
+      toast(result.error, 'error');
+    }
+  });
+</script>
+</body>
+</html>

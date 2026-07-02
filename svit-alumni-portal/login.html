@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .auth-shell{
+    min-height:100vh; position:relative; display:flex; align-items:center; justify-content:center;
+    padding:140px 24px 60px; overflow:hidden;
+  }
+  .auth-bg{
+    position:absolute; inset:0; background: url('https://picsum.photos/seed/svitcampus/1600/1000') center/cover;
+    filter: blur(6px) brightness(0.5) saturate(1.1); transform:scale(1.08);
+  }
+  .auth-bg::after{ content:''; position:absolute; inset:0; background: var(--grad-hero); opacity:0.85; }
+  .auth-blob{ position:absolute; width:480px; height:480px; border-radius:50%; filter:blur(80px); opacity:0.5; }
+  .auth-blob.b1{ background:var(--orange); top:-120px; left:-120px; }
+  .auth-blob.b2{ background:#FFD9A8; bottom:-160px; right:-100px; }
+
+  .auth-card{ width:100%; max-width:420px; padding:42px 38px; position:relative; z-index:5; }
+  .auth-card h2{ color:var(--white); }
+  .auth-card p.lede{ color:rgba(255,255,255,0.6); font-size:0.95rem; }
+  .auth-divider{ display:flex; align-items:center; gap:12px; margin:26px 0; color:rgba(255,255,255,0.4); font-size:0.78rem; font-family:var(--font-mono); }
+  .auth-divider::before, .auth-divider::after{ content:''; flex:1; height:1px; background:rgba(255,255,255,0.15); }
+  .social-btn{ display:flex; align-items:center; justify-content:center; gap:10px; }
+  .auth-foot{ text-align:center; color:rgba(255,255,255,0.6); font-size:0.88rem; margin-top:24px; }
+  .auth-foot a{ color:var(--orange-light); font-weight:600; }
+  .remember-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; font-size:0.85rem; color:rgba(255,255,255,0.65); }
+  .remember-row label{ display:flex; align-items:center; gap:8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="auth-shell">
+  <div class="auth-bg"></div>
+  <div class="auth-blob b1"></div>
+  <div class="auth-blob b2"></div>
+
+  <div class="auth-card glass card-3d fade-in">
+    <span class="eyebrow">Welcome back</span>
+    <h2 class="mt-16">Login to your account</h2>
+    <p class="lede mt-8 mb-32">Pick up where you left off in the alumni network.</p>
+
+    <form id="loginForm" class="dark-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required>
+        <span class="field-icon-btn" id="togglePw" style="cursor:pointer;">Show</span>
+      </div>
+      <div class="remember-row">
+        <label><input type="checkbox" id="remember"> Remember me</label>
+        <a href="#" style="color:var(--orange-light);">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+
+    <div class="auth-divider">OR CONTINUE WITH</div>
+    <div class="grid grid-2" style="gap:12px;">
+      <button class="btn btn-ghost social-btn" type="button">Google</button>
+      <button class="btn btn-ghost social-btn" type="button">Microsoft</button>
+    </div>
+
+    <p class="auth-foot">New to SVIT Alumni? <a href="register.html">Create an account</a></p>
+    <p class="auth-foot" style="font-size:0.78rem; opacity:0.6;">Demo login &mdash; demo@svit.edu / demo1234</p>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('');
+  renderFooter();
+
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const pw = document.getElementById('password');
+    const btn = document.getElementById('togglePw');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    btn.textContent = pw.type === 'password' ? 'Show' : 'Hide';
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const result = loginUser(email, password);
+    if(result.ok){
+      toast(`Welcome back, ${result.user.name.split(' ')[0]}.`, 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 700);
+    } else {
+      toast(result.error, 'error');
+    }
+  });
+</script>
+</body>
+</html>

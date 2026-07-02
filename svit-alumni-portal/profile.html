@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumni Profile — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .profile-hero{ background: var(--grad-hero); padding:150px 0 90px; position:relative; }
+  .profile-head{ display:flex; gap:32px; align-items:flex-end; flex-wrap:wrap; }
+  .profile-photo{ width:148px; height:148px; border-radius:28px; object-fit:cover; border:4px solid rgba(255,255,255,0.2); box-shadow: var(--shadow-card); transform-style:preserve-3d; }
+  .profile-head h1{ color:var(--white); font-size:clamp(1.8rem,3.4vw,2.6rem); }
+  .profile-meta{ color:rgba(255,255,255,0.6); margin-top:6px; }
+  .profile-actions{ margin-left:auto; display:flex; gap:10px; }
+
+  .profile-body{ margin-top:-50px; position:relative; z-index:5; }
+  .profile-grid{ display:grid; grid-template-columns: 1fr 1.6fr; gap:28px; align-items:start; }
+
+  .timeline{ position:relative; padding-left:28px; }
+  .timeline::before{ content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background: var(--light-grey); }
+  .timeline-item{ position:relative; padding-bottom:28px; }
+  .timeline-item::before{ content:''; position:absolute; left:-28px; top:4px; width:14px; height:14px; border-radius:50%; background: var(--grad-cta); border:3px solid var(--cream); }
+  .timeline-item:last-child{ padding-bottom:0; }
+  .timeline-item .tl-date{ font-family:var(--font-mono); font-size:0.75rem; color:var(--orange-deep); }
+  .timeline-item .tl-title{ font-family:var(--font-display); font-weight:600; margin-top:2px; }
+
+  .skill-chip{ display:inline-block; padding:7px 14px; border-radius:var(--radius-full); background:var(--cream); color:var(--orange-deep); font-family:var(--font-mono); font-size:0.78rem; margin:0 8px 8px 0; }
+  .contact-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(28,26,25,0.06); }
+  .contact-row:last-child{ border-bottom:none; }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="profile-hero">
+  <div class="wrap profile-head">
+    <img class="profile-photo card-3d" id="pPhoto" alt="">
+    <div>
+      <h1 id="pName">Loading...</h1>
+      <p class="profile-meta" id="pMeta"></p>
+    </div>
+    <div class="profile-actions">
+      <a href="#" class="btn btn-ghost">Message</a>
+      <a href="#" class="btn btn-primary" id="pLinkedin">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<section class="section profile-body">
+  <div class="wrap profile-grid">
+    <div class="flex-col gap-24">
+      <div class="card card-3d">
+        <div class="widget-title" style="font-family:var(--font-display); font-weight:600; margin-bottom:14px;">Skills</div>
+        <div id="pSkills"></div>
+      </div>
+      <div class="card card-3d">
+        <div class="widget-title" style="font-family:var(--font-display); font-weight:600; margin-bottom:14px;">Contact</div>
+        <div class="contact-row">&#9993; <span id="pEmail">alumni@svit.edu</span></div>
+        <div class="contact-row">&#128205; <span id="pLocation"></span></div>
+        <div class="contact-row">&#127891; <span id="pDept"></span></div>
+      </div>
+      <div class="card card-3d">
+        <div class="widget-title" style="font-family:var(--font-display); font-weight:600; margin-bottom:6px;">Certificates</div>
+        <p class="text-grey" style="font-size:0.85rem;">AWS Certified Solutions Architect &middot; TensorFlow Developer Certificate</p>
+      </div>
+    </div>
+
+    <div class="flex-col gap-24">
+      <div class="card card-3d">
+        <div class="widget-title" style="font-family:var(--font-display); font-weight:600; margin-bottom:20px;">Timeline</div>
+        <div class="timeline" id="pTimeline"></div>
+      </div>
+      <div class="card card-3d">
+        <div class="widget-title" style="font-family:var(--font-display); font-weight:600; margin-bottom:18px;">Gallery</div>
+        <div class="grid grid-3" style="gap:12px;" id="pGallery"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('directory');
+  renderFooter();
+
+  const id = parseInt(new URLSearchParams(window.location.search).get('id')) || 1;
+  const a = ALUMNI.find(x => x.id === id) || ALUMNI[0];
+
+  document.getElementById('pPhoto').src = a.img;
+  document.getElementById('pName').textContent = a.name;
+  document.getElementById('pMeta').textContent = `${a.role} at ${a.company} · ${a.location}`;
+  document.getElementById('pLinkedin').href = a.linkedin;
+  document.getElementById('pLocation').textContent = a.location;
+  document.getElementById('pDept').textContent = `${a.dept}, Batch of ${a.batch}`;
+  document.getElementById('pSkills').innerHTML = a.skills.map(s => `<span class="skill-chip">${s}</span>`).join('');
+
+  document.getElementById('pTimeline').innerHTML = `
+    <div class="timeline-item"><div class="tl-date">${a.batch} &mdash; Present</div><div class="tl-title">${a.role}, ${a.company}</div><p class="text-grey" style="font-size:0.85rem;">${a.location}</p></div>
+    <div class="timeline-item"><div class="tl-date">${a.batch - 4} &mdash; ${a.batch}</div><div class="tl-title">B.E., ${a.dept}</div><p class="text-grey" style="font-size:0.85rem;">Sai Vidya Institute of Technology</p></div>
+    <div class="timeline-item"><div class="tl-date">${a.batch}</div><div class="tl-title">Graduated &mdash; Department Topper Nominee</div></div>`;
+
+  document.getElementById('pGallery').innerHTML = GALLERY.slice(0,3).map(g => `<img src="${g.img}" style="border-radius:12px; aspect-ratio:1; object-fit:cover;" alt="${g.title}">`).join('');
+</script>
+</body>
+</html>

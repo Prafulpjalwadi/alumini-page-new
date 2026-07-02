@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumni Directory — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .dir-hero{ background: var(--grad-hero); padding:150px 0 60px; }
+  .dir-hero h1{ color:var(--white); }
+  .dir-search{ background: var(--white); border-radius: var(--radius-full); padding:8px 8px 8px 22px; display:flex; align-items:center; gap:10px; box-shadow: var(--shadow-card); max-width:640px; margin-top:28px; }
+  .dir-search input{ border:none; outline:none; flex:1; font-size:0.95rem; padding:10px 0; }
+
+  .filter-bar{ background: var(--white); border-bottom:1px solid rgba(28,26,25,0.06); padding:18px 0; position:sticky; top:0; z-index:50; }
+  .filter-bar select{ padding:9px 14px; border-radius: var(--radius-full); border:1.5px solid var(--light-grey); font-size:0.85rem; background:var(--cream); }
+  .view-toggle{ display:flex; gap:4px; background:var(--light-grey); padding:4px; border-radius: var(--radius-full); margin-left:auto; }
+  .view-toggle button{ padding:8px 16px; border-radius:var(--radius-full); font-size:0.82rem; font-weight:600; color:var(--grey); }
+  .view-toggle button.active{ background:var(--white); color:var(--charcoal); box-shadow:var(--shadow-soft); }
+
+  .alumni-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:24px; }
+  .alumni-grid.list-view{ grid-template-columns: 1fr; }
+
+  .alumni-card{ padding:0; overflow:hidden; }
+  .alumni-card img{ width:100%; height:190px; object-fit:cover; }
+  .alumni-card .ac-body{ padding:20px; }
+  .alumni-card .ac-name{ font-family:var(--font-display); font-weight:600; }
+  .alumni-card .ac-role{ color:var(--grey); font-size:0.85rem; margin:3px 0 12px; }
+  .alumni-card .ac-actions{ display:flex; gap:8px; margin-top:14px; }
+
+  .list-view .alumni-card{ display:flex; align-items:center; }
+  .list-view .alumni-card img{ width:96px; height:96px; border-radius:16px; flex-shrink:0; margin:16px; }
+  .list-view .alumni-card .ac-body{ flex:1; display:flex; align-items:center; justify-content:space-between; padding-left:0; flex-wrap:wrap; gap:12px; }
+
+  .skill-tag{ font-size:0.72rem; padding:4px 10px; border-radius:var(--radius-full); background:var(--cream); color:var(--orange-deep); font-family:var(--font-mono); }
+
+  .empty-state{ text-align:center; padding:80px 20px; color:var(--grey); }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="dir-hero">
+  <div class="wrap">
+    <span class="pill pill-dark">5,200+ Alumni</span>
+    <h1 class="mt-16">Alumni directory</h1>
+    <p class="lede mt-16" style="color:rgba(255,255,255,0.6);">Search by name, department, batch, company or skill.</p>
+    <div class="dir-search">
+      <span>&#128269;</span>
+      <input type="text" id="searchInput" placeholder="Search by name, company, skill...">
+      <button class="btn btn-primary btn-sm">Search</button>
+    </div>
+  </div>
+</section>
+
+<section class="filter-bar">
+  <div class="wrap flex gap-12" style="flex-wrap:wrap;">
+    <select id="filterDept"><option value="">All departments</option></select>
+    <select id="filterBatch"><option value="">All batches</option></select>
+    <select id="filterLocation"><option value="">All locations</option></select>
+    <div class="view-toggle">
+      <button class="active" data-view="grid">Grid</button>
+      <button data-view="list">List</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="text-grey mb-24" id="resultCount"></p>
+    <div class="alumni-grid" id="alumniGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">No alumni match these filters. Try clearing one.</div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('directory');
+  renderFooter();
+
+  const deptSel = document.getElementById('filterDept');
+  const batchSel = document.getElementById('filterBatch');
+  const locSel = document.getElementById('filterLocation');
+
+  [...new Set(ALUMNI.map(a=>a.dept))].forEach(d => deptSel.insertAdjacentHTML('beforeend', `<option>${d}</option>`));
+  [...new Set(ALUMNI.map(a=>a.batch))].sort((a,b)=>b-a).forEach(b => batchSel.insertAdjacentHTML('beforeend', `<option>${b}</option>`));
+  [...new Set(ALUMNI.map(a=>a.location))].forEach(l => locSel.insertAdjacentHTML('beforeend', `<option>${l}</option>`));
+
+  let currentView = 'grid';
+
+  function render(){
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const dept = deptSel.value, batch = batchSel.value, loc = locSel.value;
+    const filtered = ALUMNI.filter(a =>
+      (!dept || a.dept === dept) &&
+      (!batch || String(a.batch) === batch) &&
+      (!loc || a.location === loc) &&
+      (!q || [a.name, a.company, a.role, ...a.skills].join(' ').toLowerCase().includes(q))
+    );
+    document.getElementById('resultCount').textContent = `${filtered.length} alumni found`;
+    const grid = document.getElementById('alumniGrid');
+    grid.className = 'alumni-grid' + (currentView === 'list' ? ' list-view' : '');
+    document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
+
+    grid.innerHTML = filtered.map(a => `
+      <div class="card alumni-card card-3d tilt-card">
+        <img src="${a.img}" alt="${a.name}">
+        <div class="ac-body">
+          <div>
+            <div class="ac-name">${a.name}</div>
+            <div class="ac-role">${a.role} &middot; ${a.company}</div>
+            <span class="pill">Batch ${a.batch}</span>
+            <span class="pill" style="margin-left:6px;">${a.dept}</span>
+          </div>
+          <div class="ac-actions">
+            <a href="profile.html?id=${a.id}" class="btn btn-outline btn-sm">View profile</a>
+            <a href="${a.linkedin}" class="btn btn-dark btn-sm">Message</a>
+          </div>
+        </div>
+      </div>`).join('');
+    init3DTilt('.tilt-card', 6);
+  }
+
+  document.getElementById('searchInput').addEventListener('input', render);
+  [deptSel, batchSel, locSel].forEach(s => s.addEventListener('change', render));
+  document.querySelectorAll('.view-toggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentView = btn.dataset.view;
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>

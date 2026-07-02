@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVIT Alumni Portal — Sai Vidya Institute of Technology</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* ---- Page-specific: hero ---- */
+  .hero{
+    position:relative; min-height:100vh; display:flex; align-items:center;
+    background: var(--grad-hero); overflow:hidden; padding-top:120px;
+  }
+  .hero-grid{ display:grid; grid-template-columns: 1.05fr 0.95fr; gap:40px; align-items:center; position:relative; z-index:5; }
+  .hero h1{ color:var(--white); }
+  .hero h1 .accent{ background: var(--grad-orange-cream); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero-sub{ color:rgba(255,255,255,0.66); max-width:48ch; font-size:1.08rem; margin:22px 0 34px; }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; }
+  .hero-scroll{ position:absolute; bottom:34px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.5); font-family:var(--font-mono); font-size:0.75rem; letter-spacing:0.12em; text-align:center; z-index:5; }
+  .hero-scroll .bar{ width:1.5px; height:34px; background:rgba(255,255,255,0.3); margin:10px auto 0; position:relative; overflow:hidden; }
+  .hero-scroll .bar::after{ content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--orange); animation: scrollbar 1.8s ease-in-out infinite; }
+  @keyframes scrollbar{ 0%{top:-100%;} 50%{top:0%;} 100%{top:100%;} }
+
+  /* ---- Orbit signature: floating emblem + glass cards ---- */
+  .orbit-stage{ position:relative; height:520px; }
+  .orbit-emblem{
+    position:absolute; top:50%; left:50%; width:200px; height:200px; margin:-100px 0 0 -100px;
+    border-radius:50%; background: var(--grad-cta); display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; font-size:3rem; color:var(--white);
+    box-shadow: var(--shadow-glow); transform-style:preserve-3d; animation: spin3d 16s linear infinite;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  @keyframes spin3d{ from{ transform: rotateY(0deg) rotateX(8deg); } to{ transform: rotateY(360deg) rotateX(8deg); } }
+  .orbit-ring{ position:absolute; top:50%; left:50%; border:1px dashed rgba(255,255,255,0.18); border-radius:50%; transform:translate(-50%,-50%) rotateX(70deg); }
+  .orbit-ring.r1{ width:340px; height:340px; }
+  .orbit-ring.r2{ width:460px; height:460px; }
+  .orbit-card{
+    position:absolute; width:168px; padding:16px; border-radius:var(--radius-md);
+    color:var(--white); font-size:0.8rem;
+  }
+  .orbit-card .pill{ margin-bottom:8px; }
+  .orbit-card strong{ display:block; font-family:var(--font-display); font-size:0.95rem; margin-top:2px; }
+  .orbit-card.c1{ top:6%; left:0%; }
+  .orbit-card.c2{ top:14%; right:0%; }
+  .orbit-card.c3{ bottom:8%; left:6%; }
+  .orbit-card.c4{ bottom:0%; right:8%; }
+
+  /* ---- Stats strip ---- */
+  .stats-strip{ background: var(--charcoal); padding:48px 0; }
+  .stat-item{ text-align:center; color:var(--white); }
+  .stat-item .num{ font-family:var(--font-display); font-size:2.6rem; font-weight:700; color: var(--orange-light); }
+  .stat-item .label{ font-family:var(--font-mono); font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-top:6px; }
+
+  /* ---- Feature cards ---- */
+  .feature-card{ padding:32px 28px; }
+  .feature-icon{ width:54px; height:54px; border-radius:16px; background: var(--grad-orange-cream); display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:20px; transform: translateZ(30px); }
+
+  /* ---- Profile card ---- */
+  .profile-card{ overflow:hidden; padding:0; }
+  .profile-card img{ width:100%; height:200px; object-fit:cover; }
+  .profile-card .pc-body{ padding:22px; }
+  .profile-card .pc-name{ font-family:var(--font-display); font-weight:600; font-size:1.05rem; }
+  .profile-card .pc-role{ color:var(--grey); font-size:0.86rem; margin:2px 0 12px; }
+
+  /* ---- Event mini card ---- */
+  .event-mini{ display:flex; gap:18px; padding:20px; align-items:center; }
+  .event-date-box{ width:64px; height:64px; border-radius:16px; background:var(--grad-cta); color:var(--white); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--font-mono); flex-shrink:0; }
+  .event-date-box .d{ font-size:1.3rem; font-weight:700; line-height:1; }
+  .event-date-box .m{ font-size:0.68rem; text-transform:uppercase; }
+
+  /* ---- CTA band ---- */
+  .cta-band{ background: var(--grad-orange-cream); border-radius:var(--radius-lg); padding:64px 48px; position:relative; overflow:hidden; text-align:center; }
+  .cta-band h2{ color:var(--charcoal); }
+
+  @media (max-width: 980px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .orbit-stage{ height:380px; margin-top:30px; }
+    .orbit-card{ width:130px; padding:12px; font-size:0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="navbar-mount"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <canvas class="particles-canvas" id="heroParticles"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="pill pill-dark mb-24">SVIT &middot; Est. Alumni Network</div>
+      <h1>Welcome to <span class="accent">Sai Vidya</span><br>Alumni Portal</h1>
+      <p class="hero-sub">A home for every graduate of Sai Vidya Institute of Technology — find batchmates, share milestones, and stay connected to the campus that started it.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary">Join Alumni Network</a>
+        <a href="login.html" class="btn btn-ghost">Login</a>
+      </div>
+    </div>
+    <div class="orbit-stage" data-depth="14">
+      <div class="orbit-ring r1"></div>
+      <div class="orbit-ring r2"></div>
+      <div class="orbit-emblem">SV</div>
+      <div class="orbit-card glass card-float c1"><span class="pill pill-dark">Class of 2022</span><strong>Ananya Rao</strong>ML Engineer, Google</div>
+      <div class="orbit-card glass card-float delay-1 c2"><span class="pill pill-dark">Reunion</span><strong>Aug 15, 2026</strong>Homecoming Weekend</div>
+      <div class="orbit-card glass card-float delay-2 c3"><span class="pill pill-dark">Placements</span><strong>9.4 LPA</strong>Average package &rsquo;25-26</div>
+      <div class="orbit-card glass card-float c4"><span class="pill pill-dark">5,200+</span><strong>Alumni</strong>across 30+ countries</div>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL<div class="bar"></div></div>
+</section>
+
+<!-- ============ STATS STRIP ============ -->
+<section class="stats-strip">
+  <div class="wrap grid grid-4">
+    <div class="stat-item"><div class="num mono-stat"><span data-count="5200" data-suffix="+">0</span></div><div class="label">Alumni Worldwide</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="86" data-suffix="+">0</span></div><div class="label">Hiring Partners</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="30" data-suffix="+">0</span></div><div class="label">Countries</div></div>
+    <div class="stat-item"><div class="num mono-stat"><span data-count="412" data-suffix="">0</span></div><div class="label">Placed This Year</div></div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why join</span>
+      <h2 class="mt-16">Everything stays in one place</h2>
+      <p class="lede mt-16">Built around the things alumni actually use — finding people, showing up for events, and giving back to the next batch.</p>
+    </div>
+    <div class="grid grid-3 reveal-stagger tilt">
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#128279;</div>
+        <h3>Find your batch</h3>
+        <p class="text-grey mt-8">Search 5,200+ alumni by department, batch year, company or city, and reconnect in one click.</p>
+      </div>
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#127942;</div>
+        <h3>Track milestones</h3>
+        <p class="text-grey mt-8">Showcase promotions, patents, publications and startups on your profile timeline.</p>
+      </div>
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#128197;</div>
+        <h3>Never miss a reunion</h3>
+        <p class="text-grey mt-8">RSVP to homecomings, webinars and workshops with calendar sync and QR check-in.</p>
+      </div>
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#128172;</div>
+        <h3>Mentor the next batch</h3>
+        <p class="text-grey mt-8">Run mock interviews, review resumes, and post openings directly to current students.</p>
+      </div>
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#128247;</div>
+        <h3>Relive the memories</h3>
+        <p class="text-grey mt-8">Browse and upload to a shared photo archive spanning every batch since founding.</p>
+      </div>
+      <div class="card feature-card card-3d tilt-card">
+        <div class="feature-icon">&#128202;</div>
+        <h3>See the bigger picture</h3>
+        <p class="text-grey mt-8">Live placement statistics, top recruiters, and department-wise outcomes, updated yearly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED ALUMNI ============ -->
+<section class="section section-tight bg-charcoal">
+  <div class="wrap">
+    <div class="flex-between reveal" style="flex-wrap:wrap; gap:16px;">
+      <div>
+        <span class="eyebrow">Spotlight</span>
+        <h2 class="mt-16 text-white">Where our graduates work today</h2>
+      </div>
+      <a href="directory.html" class="btn btn-ghost">View full directory</a>
+    </div>
+    <div class="grid grid-4 mt-48 reveal-stagger" id="featuredAlumni"></div>
+  </div>
+</section>
+
+<!-- ============ EVENTS + STORIES ============ -->
+<section class="section">
+  <div class="wrap grid grid-2" style="align-items:start;">
+    <div class="reveal">
+      <span class="eyebrow">What's on</span>
+      <h2 class="mt-16 mb-32">Upcoming events</h2>
+      <div class="flex-col gap-16" id="upcomingEventsList"></div>
+      <a href="events.html" class="btn btn-outline mt-32">See all events</a>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">Featured</span>
+      <h2 class="mt-16 mb-32">Success stories</h2>
+      <div class="flex-col gap-16" id="storyPreviewList"></div>
+      <a href="stories.html" class="btn btn-outline mt-32">Read more stories</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Your batch is already here.</h2>
+      <p class="lede mt-16" style="margin:16px auto 0; color: var(--charcoal);">Create your profile in under three minutes and start reconnecting.</p>
+      <div class="hero-actions mt-32" style="justify-content:center;">
+        <a href="register.html" class="btn btn-dark">Join Alumni Network</a>
+        <a href="about.html" class="btn btn-outline">Learn more</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('home');
+  renderFooter();
+  initParticles('heroParticles', 50);
+  init3DTilt('.tilt-card', 8);
+
+  document.getElementById('featuredAlumni').innerHTML = ALUMNI.slice(0,4).map(a => `
+    <div class="profile-card glass-dark card-3d">
+      <img src="${a.img}" alt="${a.name}">
+      <div class="pc-body">
+        <div class="pc-name text-white">${a.name}</div>
+        <div class="pc-role" style="color:rgba(255,255,255,0.6)">${a.role} &middot; ${a.company}</div>
+        <span class="pill pill-dark">Batch ${a.batch}</span>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('upcomingEventsList').innerHTML = EVENTS.filter(e=>e.status==='upcoming').slice(0,3).map(e => {
+    const d = new Date(e.date);
+    return `<div class="card event-mini">
+      <div class="event-date-box"><span class="d">${d.getDate()}</span><span class="m">${d.toLocaleString('en-US',{month:'short'})}</span></div>
+      <div><div style="font-family:var(--font-display); font-weight:600;">${e.title}</div><div class="text-grey" style="font-size:0.85rem;">${e.venue}</div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('storyPreviewList').innerHTML = STORIES.slice(0,3).map(s => `
+    <div class="card flex gap-16">
+      <img src="${s.img}" alt="${s.name}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+      <div><div style="font-family:var(--font-display); font-weight:600; font-size:0.95rem;">${s.title}</div><div class="text-grey" style="font-size:0.82rem; margin-top:4px;">${s.name} &middot; ${s.company}</div></div>
+    </div>`).join('');
+</script>
+</body>
+</html>
