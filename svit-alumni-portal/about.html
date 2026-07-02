@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .ab-hero{ background: var(--grad-hero); padding:150px 0 80px; }
+  .ab-hero h1{ color:var(--white); }
+  .value-card{ padding:30px; }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="ab-hero">
+  <div class="wrap" style="max-width:760px;">
+    <span class="pill pill-dark">About the network</span>
+    <h1 class="mt-16">Built by alumni, for alumni</h1>
+    <p class="lede mt-16" style="color:rgba(255,255,255,0.65); max-width:60ch;">The SVIT Alumni Portal exists to keep one of Bengaluru's most active engineering communities connected long after graduation day.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap grid grid-2" style="align-items:center;">
+    <div class="reveal in">
+      <span class="eyebrow">Our mission</span>
+      <h2 class="mt-16 mb-16">Connection shouldn't end at convocation</h2>
+      <p class="lede">Sai Vidya Institute of Technology has graduated thousands of engineers since its founding. This portal gives every one of them a way to find each other, mentor current students, and track the institution they helped build a reputation for.</p>
+    </div>
+    <img src="https://picsum.photos/seed/svitabout/700/500" style="border-radius:var(--radius-lg);" alt="SVIT Campus">
+  </div>
+</section>
+
+<section class="section section-tight bg-charcoal">
+  <div class="wrap">
+    <div class="section-head reveal in">
+      <span class="eyebrow">What we stand for</span>
+      <h2 class="mt-16 text-white">Three things this network is built on</h2>
+    </div>
+    <div class="grid grid-3 reveal-stagger in">
+      <div class="card value-card glass-dark card-3d">
+        <h3 class="text-white">Stay findable</h3>
+        <p class="mt-8" style="color:rgba(255,255,255,0.6);">Every graduate gets a searchable profile so old friends and recruiters alike can find them.</p>
+      </div>
+      <div class="card value-card glass-dark card-3d">
+        <h3 class="text-white">Give back, easily</h3>
+        <p class="mt-8" style="color:rgba(255,255,255,0.6);">Mentoring, mock interviews, and donations happen through the same place you already check in on.</p>
+      </div>
+      <div class="card value-card glass-dark card-3d">
+        <h3 class="text-white">Celebrate the wins</h3>
+        <p class="mt-8" style="color:rgba(255,255,255,0.6);">Promotions, patents, and startups get a home on the success stories page, not lost in a group chat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap center-col">
+    <span class="eyebrow">Get in touch</span>
+    <h2 class="mt-16 mb-16">Questions about the alumni office?</h2>
+    <p class="lede mb-32">Reach the alumni relations team directly — we read every message.</p>
+    <a href="mailto:alumni@saividya.ac.in" class="btn btn-primary">Email alumni@saividya.ac.in</a>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('about');
+  renderFooter();
+  init3DTilt('.card-3d', 6);
+</script>
+</body>
+</html>

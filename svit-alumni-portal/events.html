@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .ev-hero{ background: var(--grad-hero); padding:150px 0 60px; }
+  .ev-hero h1{ color:var(--white); }
+  .ev-tabs{ display:flex; gap:10px; margin-top:28px; }
+  .ev-tabs button{ padding:10px 22px; border-radius:var(--radius-full); background:rgba(255,255,255,0.1); color:var(--white); font-size:0.88rem; border: var(--glass-border-dark); }
+  .ev-tabs button.active{ background: var(--grad-cta); }
+
+  .event-card{ display:grid; grid-template-columns: 180px 1fr auto; gap:24px; align-items:center; padding:26px; }
+  .ev-type{ font-family:var(--font-mono); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--orange-deep); }
+  .ev-countdown{ display:flex; gap:10px; margin-top:10px; }
+  .ev-countdown div{ text-align:center; }
+  .ev-countdown .cd-num{ font-family:var(--font-mono); font-size:1.2rem; font-weight:700; background:var(--charcoal); color:var(--white); border-radius:10px; padding:8px 10px; min-width:46px; }
+  .ev-countdown .cd-label{ font-size:0.65rem; color:var(--grey); margin-top:4px; text-transform:uppercase; }
+  .ev-qr{ width:64px; height:64px; border-radius:12px; background: repeating-conic-gradient(var(--charcoal) 0% 25%, var(--white) 0% 50%) 0 0/16px 16px; flex-shrink:0; }
+
+  @media (max-width: 800px){ .event-card{ grid-template-columns:1fr; text-align:left; } }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="ev-hero">
+  <div class="wrap">
+    <span class="pill pill-dark">Stay connected</span>
+    <h1 class="mt-16">Events &amp; reunions</h1>
+    <p class="lede mt-16" style="color:rgba(255,255,255,0.6);">Reunions, webinars and workshops hosted by the alumni network.</p>
+    <div class="ev-tabs">
+      <button class="active" data-tab="upcoming">Upcoming</button>
+      <button data-tab="past">Past</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap flex-col gap-24" id="eventsList"></div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('events');
+  renderFooter();
+
+  function getRegistered(){ try{ return JSON.parse(localStorage.getItem('svit_event_regs')||'[]'); }catch(e){ return []; } }
+  function setRegistered(list){ localStorage.setItem('svit_event_regs', JSON.stringify(list)); }
+
+  function countdownParts(dateStr){
+    const diff = new Date(dateStr) - new Date();
+    if(diff <= 0) return null;
+    const d = Math.floor(diff/86400000), h = Math.floor(diff/3600000)%24, m = Math.floor(diff/60000)%60;
+    return { d, h, m };
+  }
+
+  function renderEvents(tab = 'upcoming'){
+    const list = EVENTS.filter(e => e.status === tab);
+    const registered = getRegistered();
+    document.getElementById('eventsList').innerHTML = list.map(e => {
+      const d = new Date(e.date);
+      const cd = tab === 'upcoming' ? countdownParts(e.date) : null;
+      const isReg = registered.includes(e.id);
+      return `<div class="card event-card card-3d reveal in">
+        <div class="event-date-box" style="width:100%;height:90px;border-radius:18px;">
+          <span class="d" style="font-size:1.6rem;">${d.getDate()}</span>
+          <span class="m">${d.toLocaleString('en-US',{month:'short', year:'numeric'})}</span>
+        </div>
+        <div>
+          <span class="ev-type">${e.type}</span>
+          <h3 class="mt-8">${e.title}</h3>
+          <p class="text-grey mt-8" style="font-size:0.9rem;">${e.desc}</p>
+          <p class="text-grey mt-8" style="font-size:0.85rem;">&#128205; ${e.venue} &middot; ${e.time}</p>
+          ${cd ? `<div class="ev-countdown">
+            <div><div class="cd-num">${cd.d}</div><div class="cd-label">days</div></div>
+            <div><div class="cd-num">${cd.h}</div><div class="cd-label">hrs</div></div>
+            <div><div class="cd-num">${cd.m}</div><div class="cd-label">min</div></div>
+          </div>` : ''}
+        </div>
+        <div class="flex-col gap-12" style="align-items:center;">
+          ${tab==='upcoming' ? `<button class="btn ${isReg?'btn-outline':'btn-primary'} btn-sm reg-btn" data-id="${e.id}">${isReg?'Registered ✓':'Register'}</button>` : `<span class="pill">Attended</span>`}
+          <div class="ev-qr" title="Event check-in QR"></div>
+        </div>
+      </div>`;
+    }).join('') || `<p class="text-grey" style="text-align:center; padding:60px 0;">No ${tab} events right now.</p>`;
+
+    document.querySelectorAll('.reg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = +btn.dataset.id;
+        let regs = getRegistered();
+        if(regs.includes(id)){ regs = regs.filter(r=>r!==id); toast('Registration cancelled.', 'error'); }
+        else { regs.push(id); toast('You\'re registered. Calendar invite sent.', 'success'); }
+        setRegistered(regs);
+        renderEvents(tab);
+      });
+    });
+  }
+  renderEvents();
+  setInterval(() => { if(document.querySelector('.ev-tabs button.active').dataset.tab === 'upcoming') renderEvents('upcoming'); }, 60000);
+
+  document.querySelectorAll('.ev-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ev-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderEvents(btn.dataset.tab);
+    });
+  });
+</script>
+</body>
+</html>

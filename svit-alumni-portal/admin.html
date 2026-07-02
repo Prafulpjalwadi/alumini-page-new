@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — SVIT Alumni Portal</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .admin-shell{ padding:150px 0 100px; background:var(--cream); min-height:100vh; }
+  .admin-tabs{ display:flex; gap:8px; margin-bottom:28px; flex-wrap:wrap; }
+  .admin-tabs button{ padding:10px 20px; border-radius:var(--radius-full); background:var(--white); font-size:0.86rem; font-weight:600; color:var(--grey); box-shadow:var(--shadow-soft); }
+  .admin-tabs button.active{ background:var(--charcoal); color:var(--white); }
+  .admin-panel{ display:none; }
+  .admin-panel.active{ display:block; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-family:var(--font-mono); font-size:0.72rem; text-transform:uppercase; color:var(--grey); padding:12px 14px; border-bottom:2px solid var(--light-grey); }
+  td{ padding:14px; border-bottom:1px solid rgba(28,26,25,0.06); font-size:0.88rem; }
+  tr:hover td{ background: rgba(244,124,32,0.03); }
+  .row-actions{ display:flex; gap:8px; }
+  .status-pending{ color:#C9890C; } .status-approved{ color:#2EA66B; }
+</style>
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="admin-shell">
+  <div class="wrap">
+    <span class="eyebrow">Admin</span>
+    <h2 class="mt-16 mb-24">Alumni portal administration</h2>
+
+    <div class="grid grid-4 mb-32">
+      <div class="card stat-card card-3d"><div class="n mono-stat">5,212</div><div class="l text-grey">Total alumni</div></div>
+      <div class="card stat-card card-3d"><div class="n mono-stat">14</div><div class="l text-grey">Pending approvals</div></div>
+      <div class="card stat-card card-3d"><div class="n mono-stat">6</div><div class="l text-grey">Active events</div></div>
+      <div class="card stat-card card-3d"><div class="n mono-stat">38</div><div class="l text-grey">Gallery items in review</div></div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="active" data-panel="users">Manage users</button>
+      <button data-panel="approvals">Approve alumni</button>
+      <button data-panel="gallery">Approve gallery</button>
+      <button data-panel="events">Manage events</button>
+      <button data-panel="notify">Send notification</button>
+    </div>
+
+    <div class="card admin-panel active" data-panel="users">
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Batch</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody id="usersTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card admin-panel" data-panel="approvals">
+      <table>
+        <thead><tr><th>Name</th><th>Department</th><th>Batch</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Sahana Reddy</td><td>Computer Science</td><td>2025</td><td class="status-pending">Pending</td><td class="row-actions"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-outline">Reject</button></td></tr>
+          <tr><td>Manoj Kumar</td><td>AI &amp; Machine Learning</td><td>2024</td><td class="status-pending">Pending</td><td class="row-actions"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-outline">Reject</button></td></tr>
+          <tr><td>Lavanya S.</td><td>Information Science</td><td>2023</td><td class="status-approved">Approved</td><td class="row-actions"><span class="text-grey" style="font-size:0.82rem;">No action needed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card admin-panel" data-panel="gallery">
+      <div class="grid grid-4" id="adminGallery"></div>
+    </div>
+
+    <div class="card admin-panel" data-panel="events">
+      <table>
+        <thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="eventsTable"></tbody>
+      </table>
+      <button class="btn btn-primary mt-24">+ Create new event</button>
+    </div>
+
+    <div class="card admin-panel" data-panel="notify">
+      <div class="field"><label>Audience</label><select><option>All alumni</option><option>Batch of 2025</option><option>AI &amp; ML department</option></select></div>
+      <div class="field"><label>Message</label><textarea rows="4" placeholder="Write a notification to send..."></textarea></div>
+      <button class="btn btn-primary" id="sendNotifyBtn">Send notification</button>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+<script>
+  renderNavbar('');
+  renderFooter();
+
+  document.getElementById('usersTable').innerHTML = ALUMNI.map(a => `
+    <tr><td>${a.name}</td><td>${a.dept}</td><td>${a.batch}</td><td>${a.name.toLowerCase().replace(' ','.')}@svit.edu</td>
+    <td class="row-actions"><a href="profile.html?id=${a.id}" class="btn btn-sm btn-outline">View</a><button class="btn btn-sm btn-outline">Suspend</button></td></tr>`).join('');
+
+  document.getElementById('eventsTable').innerHTML = EVENTS.map(e => `
+    <tr><td>${e.title}</td><td>${e.date}</td><td class="${e.status==='upcoming'?'status-approved':'status-pending'}">${e.status}</td>
+    <td class="row-actions"><button class="btn btn-sm btn-outline">Edit</button><button class="btn btn-sm btn-outline">Cancel</button></td></tr>`).join('');
+
+  document.getElementById('adminGallery').innerHTML = GALLERY.slice(0,8).map(g => `
+    <div class="card" style="padding:0; overflow:hidden;">
+      <img src="${g.img}" style="width:100%; height:120px; object-fit:cover;" alt="${g.title}">
+      <div style="padding:12px;">
+        <div style="font-size:0.85rem; font-weight:600;">${g.title}</div>
+        <div class="row-actions mt-8"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-outline">Reject</button></div>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.admin-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === btn.dataset.panel));
+    });
+  });
+
+  document.getElementById('sendNotifyBtn').addEventListener('click', () => toast('Notification sent to alumni.', 'success'));
+</script>
+</body>
+</html>
